@@ -52,4 +52,3 @@ def planet_under_threat(state):
         if incoming > planet.num_ships:
             return True
     return False
-
