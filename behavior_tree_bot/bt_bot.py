@@ -30,7 +30,8 @@ def setup_behavior_tree():
     # --- Offensive Strategy ---
     offensive_plan = Sequence(name='Offensive Strategy')
     ready_to_attack = Check(enough_ships_to_attack)
-    attack_action = Action(attack_easiest_enemy)
+    attack_fallback = Action(attack_easiest_enemy)
+    attack_action = Action(attack_strategic_enemy)      
     offensive_plan.child_nodes = [ready_to_attack, attack_action]
 
     # --- Expansion Strategy ---
@@ -47,9 +48,10 @@ def setup_behavior_tree():
 
     # Try expanding first, then attacking, otherwise try attacking anyway
     root.child_nodes = [
-        spread_sequence,
+        defense_sequence,
         offensive_plan,
-        attack_action.copy()
+        attack_fallback,
+        spread_sequence,
     ]
 
     logging.info('\n' + root.tree_to_string())

@@ -56,3 +56,17 @@ def reinforce_planet(state):
                     issue_order(state, source.ID, planet.ID, incoming_enemy)
                     return True
     return False
+
+def attack_strategic_enemy(state):
+    strongest_owned = max(state.my_planets(), key=lambda p: p.num_ships, default=None)
+    if not strongest_owned or not state.enemy_planets():
+        return False
+    # Attack enemy with highest growth or weakest defense
+    target = None
+    best_score = -1
+    for enemy in state.enemy_planets():
+        score = enemy.growth_rate / (enemy.num_ships + 1) 
+        if score > best_score:
+            best_score = score
+            target = enemy  # Keep track of the best planet so far
+    return issue_order(state, strongest_owned.ID, target.ID, strongest_owned.num_ships // 2)
