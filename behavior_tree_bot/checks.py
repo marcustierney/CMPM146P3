@@ -71,3 +71,31 @@ def good_neutral_to_expand(state, max_distance=6):
             return True
 
     return False
+
+def nearest_neutral_planet_left(state, max_distance=15):
+    #Check if there is a nearby neutral planet that can be captured by strongest owned planet
+    my_planets = state.my_planets()
+    neutral_planets = state.neutral_planets()
+    if not my_planets or not neutral_planets:
+        return False
+    strongest = max(my_planets, key=lambda p: p.num_ships)
+    for neutral in neutral_planets:
+        distance = state.distance(strongest.ID, neutral.ID)
+        required_ships = neutral.num_ships + 1
+        if strongest.num_ships > required_ships and distance <= max_distance:
+            return True
+
+    return False
+
+def nearby_weak_enemy_planet(state, max_distance=8):
+    #Check if there is a nearby enemy planet that can be captured by strongest owned planet
+    if not state.my_planets() or not state.enemy_planets():
+        return False
+    strongest = max(state.my_planets(), key=lambda p: p.num_ships)
+    for enemy in state.enemy_planets():
+        distance = state.distance(strongest.ID, enemy.ID)
+        required_ships = enemy.num_ships + distance * enemy.growth_rate + 1
+        if distance <= max_distance and strongest.num_ships > required_ships:
+            return True
+
+    return False

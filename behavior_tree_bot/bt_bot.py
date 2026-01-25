@@ -30,12 +30,12 @@ def setup_behavior_tree():
     # --- Offensive Strategy ---
     offensive_sequence = Sequence(name='Offensive Strategy')
     ready_to_attack = Check(can_send_fleet)
-    attack_action = Action(attack_closest_enemy_planet)
+    attack_action = Action(attack_strategic_enemy)
     offensive_sequence.child_nodes = [ready_to_attack, attack_action]
 
     # --- Expansion Strategy ---
     spread_sequence = Sequence(name='Spread Strategy')
-    neutral_check = Check(good_neutral_to_expand)
+    neutral_check = Check(nearest_neutral_planet_left)
     expand_action = Action(expand_to_closest_neutral_planet)
     spread_sequence.child_nodes = [neutral_check, expand_action]
 
@@ -45,9 +45,16 @@ def setup_behavior_tree():
     defense_action = Action(reinforce_planet)
     defense_sequence.child_nodes = [defense_check, defense_action]
 
+    #Attack Close
+    offensive_sequence_close = Sequence(name='Offensive Strategy 2')
+    ready_to_attack_2 = Check(nearby_weak_enemy_planet)
+    attack_action_2 = Action(attack_nearby_weak_enemy)
+    offensive_sequence_close.child_nodes = [ready_to_attack_2, attack_action_2]
+
     # Try expanding first, then attacking, otherwise try attacking anyway
     root.child_nodes = [
         defense_sequence,
+        offensive_sequence_close,
         spread_sequence,
         offensive_sequence,
     ]
