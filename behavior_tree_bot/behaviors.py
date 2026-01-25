@@ -94,7 +94,7 @@ def expand_to_closest_neutral_planet(state):
             best_target = neutral
 
     if best_target:
-        ships_needed = best_target.num_ships + 1
+        ships_needed = int(best_target.num_ships * 1.3) + 1 #scale attack size by 1.3 *VERY HELPFUL
         return issue_order(state, source.ID, best_target.ID, ships_needed)
 
     return False
@@ -123,4 +123,33 @@ def attack_closest_enemy_planet(state):
     
     if best_target:
         return issue_order(state, source.ID, best_target.ID, best_required)
+    return False
+
+def attack_nearby_weak_enemy(state, max_distance=6):
+    #Send a fleet from strongest planet to the nearest weak enemy planet within max_distance if possible
+    if len(state.my_fleets()) > 0:
+        return False
+
+    my_planets = state.my_planets()
+    enemy_planets = state.enemy_planets()
+
+    if not my_planets or not enemy_planets:
+        return False
+
+    source = max(my_planets, key=lambda p: p.num_ships)
+    best_target = None
+    best_distance = float('inf')
+    ships_needed = 0
+    for enemy in enemy_planets:
+        distance = state.distance(source.ID, enemy.ID)
+        required = enemy.num_ships + distance * enemy.growth_rate + 1
+
+        if distance <= max_distance and source.num_ships > required:
+            if distance < best_distance:
+                best_distance = distance
+                best_target = enemy
+                ships_needed = required
+    if best_target:
+        return issue_order(state, source.ID, best_target.ID, ships_needed)
+
     return False
