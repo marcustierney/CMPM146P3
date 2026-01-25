@@ -28,16 +28,15 @@ def setup_behavior_tree():
     root = Selector(name='High Level Ordering of Strategies')
 
     # --- Offensive Strategy ---
-    offensive_plan = Sequence(name='Offensive Strategy')
-    ready_to_attack = Check(enough_ships_to_attack)
-    attack_fallback = Action(attack_easiest_enemy)
-    attack_action = Action(attack_strategic_enemy)      
-    offensive_plan.child_nodes = [ready_to_attack, attack_action]
+    offensive_sequence = Sequence(name='Offensive Strategy')
+    ready_to_attack = Check(can_send_fleet)
+    attack_action = Action(attack_closest_enemy_planet)
+    offensive_sequence.child_nodes = [ready_to_attack, attack_action]
 
     # --- Expansion Strategy ---
     spread_sequence = Sequence(name='Spread Strategy')
-    neutral_check = Check(neutral_planets_left)
-    expand_action = Action(expand_to_weak_neutral)
+    neutral_check = Check(good_neutral_to_expand)
+    expand_action = Action(expand_to_closest_neutral_planet)
     spread_sequence.child_nodes = [neutral_check, expand_action]
 
     #Defense
@@ -49,9 +48,8 @@ def setup_behavior_tree():
     # Try expanding first, then attacking, otherwise try attacking anyway
     root.child_nodes = [
         defense_sequence,
-        offensive_plan,
-        attack_fallback,
         spread_sequence,
+        offensive_sequence,
     ]
 
     logging.info('\n' + root.tree_to_string())
@@ -84,4 +82,3 @@ if __name__ == '__main__':
     except Exception:
         traceback.print_exc(file=sys.stdout)
         logging.exception("Error in bot.")
-
