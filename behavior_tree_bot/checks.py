@@ -27,7 +27,7 @@ def planet_needs_help(state):
 
 def enough_ships_to_attack(state):
     """True if our strongest planet has a decent amount of ships."""
-    return any(planet.num_ships > 30 for planet in state.my_planets())
+    return any(planet.num_ships > 10 for planet in state.my_planets())
 
 
 def no_fleet_in_flight(state):
@@ -51,4 +51,23 @@ def planet_under_threat(state):
                 incoming += fleet.num_ships
         if incoming > planet.num_ships:
             return True
+    return False
+
+def can_send_fleet(state):
+    #Return True if there’s at least one planet with enough ships to sebd fleet
+    return any(p.num_ships > 5 for p in state.my_planets())
+
+def good_neutral_to_expand(state, max_distance=6):
+    if not state.my_planets() or not state.neutral_planets():
+        return False
+
+    strongest = max(state.my_planets(), key=lambda p: p.num_ships)
+
+    for neutral in state.neutral_planets():
+        distance = state.distance(strongest.ID, neutral.ID)
+        required = neutral.num_ships + 1
+
+        if distance <= max_distance and strongest.num_ships > required:
+            return True
+
     return False

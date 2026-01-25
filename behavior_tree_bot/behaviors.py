@@ -52,7 +52,8 @@ def reinforce_planet(state):
         if incoming_enemy > planet.num_ships:
             #Try to send reinforcements from other planets
             for source in my_planets:
-                if source.ID != planet.ID and source.num_ships > incoming_enemy:                    # Send enough ships to cover the threat
+                if source.ID != planet.ID and source.num_ships > incoming_enemy: 
+                    #Send enough ships to cover the threat
                     issue_order(state, source.ID, planet.ID, incoming_enemy)
                     return True
     return False
@@ -61,12 +62,65 @@ def attack_strategic_enemy(state):
     strongest_owned = max(state.my_planets(), key=lambda p: p.num_ships, default=None)
     if not strongest_owned or not state.enemy_planets():
         return False
-    # Attack enemy with highest growth or weakest defense
+    #Attack enemy with highest growth or weakest defense
     target = None
     best_score = -1
     for enemy in state.enemy_planets():
         score = enemy.growth_rate / (enemy.num_ships + 1) 
         if score > best_score:
             best_score = score
-            target = enemy  # Keep track of the best planet so far
+            target = enemy  
     return issue_order(state, strongest_owned.ID, target.ID, strongest_owned.num_ships // 2)
+
+def expand_to_closest_neutral_planet(state):
+    my_planets = state.my_planets()
+    neutral_planets = state.neutral_planets()
+
+    if not my_planets or not neutral_planets:
+        return False
+
+    #Use strongest planet as source
+    source = max(my_planets, key=lambda p: p.num_ships)
+
+    best_target = None
+    best_distance = float('inf')
+
+    for neutral in neutral_planets:
+        distance = state.distance(source.ID, neutral.ID)
+        required = neutral.num_ships + 1
+
+        if source.num_ships > required and distance < best_distance:
+            best_distance = distance
+            best_target = neutral
+
+    if best_target:
+        ships_needed = best_target.num_ships + 1
+        return issue_order(state, source.ID, best_target.ID, ships_needed)
+
+    return False
+
+def attack_closest_enemy_planet(state):
+    if len(state.my_fleets()) > 0:
+        return False
+    
+    my_planets = state.my_planets()
+    enemy_planets = state.enemy_planets()
+    if not my_planets or not enemy_planets:
+        return False
+    
+    source = max(my_planets, key=lambda p: p.num_ships)
+    best_target = None
+    best_distance = float('inf')
+    best_required = None
+    for enemy in enemy_planets:
+        distance = state.distance(source.ID, enemy.ID)
+        #Ships needed to win on arrival
+        required = enemy.num_ships + distance * enemy.growth_rate + 1
+        if source.num_ships > required and distance < best_distance:
+            best_target = enemy
+            best_distance = distance
+            best_required = required
+    
+    if best_target:
+        return issue_order(state, source.ID, best_target.ID, best_required)
+    return False
