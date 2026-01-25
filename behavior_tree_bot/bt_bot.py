@@ -39,6 +39,12 @@ def setup_behavior_tree():
     expand_action = Action(expand_to_weak_neutral)
     spread_sequence.child_nodes = [neutral_check, expand_action]
 
+    #Defense
+    defense_sequence = Sequence(name='Defensive Strategy')
+    defense_check = Check(planet_under_threat)
+    defense_action = Action(reinforce_planet)
+    defense_sequence.child_nodes = [defense_check, defense_action]
+
     # Try expanding first, then attacking, otherwise try attacking anyway
     root.child_nodes = [
         spread_sequence,
@@ -52,7 +58,7 @@ def setup_behavior_tree():
 
 # You don't need to change this function
 def do_turn(state):
-    behavior_tree.execute(state)
+    behavior_tree.execute(planet_wars)
 
 
 if __name__ == '__main__':
