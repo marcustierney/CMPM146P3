@@ -154,7 +154,7 @@ def attack_nearby_weak_enemy(state, max_distance=6):
 
     return False
 
-def expand_to_nearby_neutrals_multi(state, min_ships=5, max_distance=10):
+def expand_to_nearby_neutrals_multi(state, min_ships=5, max_distance=50):
     my_planets = state.my_planets()
     neutral_planets = state.neutral_planets()
     if not my_planets or not neutral_planets:

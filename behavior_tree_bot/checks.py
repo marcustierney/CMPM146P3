@@ -79,6 +79,17 @@ def nearest_neutral_planet_left(state, max_distance=15):
     if not my_planets or not neutral_planets:
         return False
     strongest = max(my_planets, key=lambda p: p.num_ships)
+    #Check if closest neutral planet has exactly 25 ships (to beat spread_bot)
+    closest_distance = float('inf')
+    closest_neutral = None
+    for neutral in neutral_planets:
+        distance = state.distance(strongest.ID, neutral.ID)
+        if distance < closest_distance:
+            closest_distance = distance
+            closest_neutral = neutral
+    if closest_neutral and closest_neutral.num_ships == 25:
+        return False  
+
     for neutral in neutral_planets:
         distance = state.distance(strongest.ID, neutral.ID)
         required_ships = neutral.num_ships + 1

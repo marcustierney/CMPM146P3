@@ -57,7 +57,7 @@ def setup_behavior_tree():
     attack_action_2 = Action(attack_nearby_weak_enemy)
     offensive_sequence_close.child_nodes = [ready_to_attack_2, attack_action_2]
 
-    # Try expanding first, then attacking, otherwise try attacking anyway
+    #Sequence Logic
     root.child_nodes = [
         multi_expand_sequence,
         offensive_sequence,
