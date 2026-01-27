@@ -39,6 +39,12 @@ def setup_behavior_tree():
     expand_action = Action(expand_to_closest_neutral_planet)
     spread_sequence.child_nodes = [neutral_check, expand_action]
 
+    # --- Multi-Expansion Strategy ---
+    multi_expand_sequence = Sequence(name='Multi Expansion Strategy')
+    multi_expand_check = Check(nearest_neutral_planet_left)
+    multi_expand_action = Action(expand_to_nearby_neutrals_multi)
+    multi_expand_sequence.child_nodes = [multi_expand_check, multi_expand_action]
+
     #Defense
     defense_sequence = Sequence(name='Defensive Strategy')
     defense_check = Check(planet_under_threat)
@@ -51,12 +57,13 @@ def setup_behavior_tree():
     attack_action_2 = Action(attack_nearby_weak_enemy)
     offensive_sequence_close.child_nodes = [ready_to_attack_2, attack_action_2]
 
-    # Try expanding first, then attacking, otherwise try attacking anyway
+    #Sequence Logic
     root.child_nodes = [
+        multi_expand_sequence,
+        offensive_sequence,
         defense_sequence,
         offensive_sequence_close,
         spread_sequence,
-        offensive_sequence,
     ]
 
     logging.info('\n' + root.tree_to_string())

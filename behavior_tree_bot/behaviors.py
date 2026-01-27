@@ -153,3 +153,40 @@ def attack_nearby_weak_enemy(state, max_distance=6):
         return issue_order(state, source.ID, best_target.ID, ships_needed)
 
     return False
+
+def expand_to_nearby_neutrals_multi(state, min_ships=5, max_distance=50):
+    my_planets = state.my_planets()
+    neutral_planets = state.neutral_planets()
+    if not my_planets or not neutral_planets:
+        return False
+    action_taken = False
+    for source in my_planets:
+        #Skip planets that don't have enough ships
+        if source.num_ships <= min_ships:
+            continue
+        #Skip if planet already sent a fleet this turn
+        fleets_sent_from_source = 0
+        for f in state.my_fleets():
+            if f.source_planet == source.ID:
+                fleets_sent_from_source += 1
+        if fleets_sent_from_source >= 1:
+            continue
+        #Find the nearest neutral planet within max_distance
+        best_target = None
+        best_distance = float('inf')
+
+        for neutral in neutral_planets:
+            distance = state.distance(source.ID, neutral.ID)
+            required_ships = neutral.num_ships + 1
+
+            if distance <= max_distance and source.num_ships > required_ships:
+                if distance < best_distance:
+                    best_distance = distance
+                    best_target = neutral
+        if best_target:
+            ships_to_send = max(1, source.num_ships // 2)
+            issued = issue_order(state, source.ID, best_target.ID, ships_to_send)
+            if issued:
+                action_taken = True
+                neutral_planets.remove(best_target)
+    return action_taken
